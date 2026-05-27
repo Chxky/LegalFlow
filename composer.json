@@ -1,0 +1,21 @@
+{
+    "name": "legalflow/legalflow",
+    "description": "LegalFlow - Legal Consultation Booking System for South African Law Firms",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "ext-pdo_sqlite": "*",
+        "ext-sqlite3": "*",
+        "ext-json": "*"
+    },
+    "require-dev": {},
+    "suggest": {
+        "setasign/fpdf": "For PDF invoice generation (optional, falls back to HTML)",
+        "phpmailer/phpmailer": "For SMTP email sending (optional, falls back to PHP mail())",
+        "twilio/sdk": "For WhatsApp Business API integration (optional, falls back to wa.me links)"
+    },
+    "autoload": {},
+    "config": {
+        "optimize-autoloader": true
+    }
+}

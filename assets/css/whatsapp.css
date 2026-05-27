@@ -1,0 +1,110 @@
+/* WhatsApp Communication Hub Styles */
+
+.whatsapp-container {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+}
+
+.whatsapp-contact-list {
+    flex: 1 1 200px;
+    max-width: 250px;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 1rem;
+    height: 70vh;
+    overflow-y: auto;
+}
+
+.whatsapp-contact-list h4 {
+    margin-top: 0;
+    color: var(--navy);
+    font-family: var(--font-heading);
+    margin-bottom: 0.75rem;
+}
+
+.whatsapp-contact-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.whatsapp-contact-list li {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 0.25rem;
+}
+
+.whatsapp-contact-list li:hover {
+    background: var(--gray-50);
+}
+
+.whatsapp-message-view {
+    flex: 2 1 400px;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    height: 70vh;
+}
+
+.whatsapp-message-view h4 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--navy);
+    font-family: var(--font-heading);
+}
+
+.whatsapp-message-list {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.whatsapp-message {
+    max-width: 70%;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.whatsapp-message.inbound {
+    background: var(--gray-100);
+    align-self: flex-start;
+}
+
+.whatsapp-message.outbound {
+    background: var(--gold-light);
+    color: var(--navy);
+    align-self: flex-end;
+}
+
+.whatsapp-input {
+    display: flex;
+    gap: 0.5rem;
+    align-items: stretch;
+}
+
+.whatsapp-input textarea {
+    flex: 1;
+    resize: vertical;
+    min-height: 2.5rem;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.whatsapp-input button {
+    align-self: flex-start;
+    white-space: nowrap;
+}

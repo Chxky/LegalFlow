@@ -1,0 +1,28 @@
+# Environment
+.env
+
+# Dependencies
+/vendor/
+
+# Database
+/database/*.sqlite
+/database/*.sqlite-wal
+/database/*.sqlite-shm
+
+# Logs
+/logs/*.log
+
+# Uploaded files
+/uploads/*
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
