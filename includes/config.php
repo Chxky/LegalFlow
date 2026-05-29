@@ -77,7 +77,7 @@ if (!is_dir($logDir)) {
 
 // ─── Error Reporting ───────────────────────────────────────────────────────
 error_reporting(E_ALL);
-ini_set('display_errors', '0');
+ini_set('display_errors', '1');
 ini_set('log_errors', '1');
 ini_set('error_log', $logDir . '/error.log');
 
@@ -223,6 +223,7 @@ function initializeDatabase(PDO $pdo): void {
             start_time          TEXT NOT NULL,
             end_time            TEXT NOT NULL,
             slot_interval_minutes INTEGER DEFAULT 60,
+            is_available        INTEGER DEFAULT 1,
             FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE
         )
     ");
@@ -256,13 +257,56 @@ function initializeDatabase(PDO $pdo): void {
     ");
 
         // ─── Create audit_log table ────────────────────────────────────────
-        $pdo->exec("\n            CREATE TABLE IF NOT EXISTS audit_log (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                lawyer_id INTEGER NOT NULL,\n                action TEXT NOT NULL,\n                description TEXT NOT NULL,\n                ip_address TEXT,\n                user_agent TEXT,\n                created_at TEXT DEFAULT (datetime('now')),\n                FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE\n            )\n        ");
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                lawyer_id INTEGER NOT NULL,
+                action TEXT NOT NULL,
+                description TEXT NOT NULL,
+                ip_address TEXT,
+                user_agent TEXT,
+                created_at TEXT DEFAULT (datetime('now')),
+                FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE
+            )
+        ");
 
         // ─── Create whatsapp_messages table ─────────────────────────────────────
-        $pdo->exec("\n            CREATE TABLE IF NOT EXISTS whatsapp_messages (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                lawyer_id INTEGER NOT NULL,\n                client_phone TEXT NOT NULL,\n                message TEXT NOT NULL,\n                direction TEXT NOT NULL CHECK(direction IN ('outbound','inbound')),\n                status TEXT NOT NULL,\n                sent_at TEXT DEFAULT (datetime('now')),\n                FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE\n            )\n        ");
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS whatsapp_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                lawyer_id INTEGER NOT NULL,
+                client_phone TEXT NOT NULL,
+                message TEXT NOT NULL,
+                direction TEXT NOT NULL CHECK(direction IN ('outbound','inbound')),
+                status TEXT NOT NULL,
+                sent_at TEXT DEFAULT (datetime('now')),
+                FOREIGN KEY (lawyer_id) REFERENCES lawyers(id) ON DELETE CASCADE
+            )
+        ");
 
         // ─── Create invoice_ledger table ────────────────────────────────────────
-        $pdo->exec("\n            CREATE TABLE IF NOT EXISTS invoice_ledger (\n                id INTEGER PRIMARY KEY AUTOINCREMENT,\n                appointment_id INTEGER NOT NULL,\n                invoice_path TEXT NOT NULL,\n                exported_at TEXT DEFAULT (datetime('now')),\n                format TEXT NOT NULL,\n                FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE\n            )\n        ");
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS invoice_ledger (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                appointment_id INTEGER NOT NULL,
+                invoice_path TEXT NOT NULL,
+                exported_at TEXT DEFAULT (datetime('now')),
+                format TEXT NOT NULL,
+                FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
+            )
+        ");
+
+    // ─── Schema migrations for existing databases ─────────────────────────
+    try {
+        $pdo->exec("SELECT is_available FROM availability LIMIT 1");
+    } catch (PDOException $e) {
+        // Column doesn't exist yet — add it
+        try {
+            $pdo->exec("ALTER TABLE availability ADD COLUMN is_available INTEGER DEFAULT 1");
+        } catch (PDOException $e2) {
+            error_log("LegalFlow Migration: Failed to add is_available column: " . $e2->getMessage());
+        }
+    }
 
     // ─── Check if default data needs to be inserted ────────────────────────
     $stmt = $pdo->query("SELECT COUNT(*) as cnt FROM settings");

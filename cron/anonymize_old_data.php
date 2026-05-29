@@ -17,6 +17,8 @@ require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
 require_once __DIR__ . '/../includes/functions.php';
 
+set_time_limit(0);
+
 $isCLI = (php_sapi_name() === 'cli');
 
 $startTime = microtime(true);
@@ -60,7 +62,7 @@ try {
 
     // Also anonymize documents linked to old appointments
     $stmt = $db->prepare("
-        SELECT d.id FROM documents d
+        SELECT d.id, d.upload_path FROM documents d
         JOIN appointments a ON d.appointment_id = a.id
         WHERE a.appointment_date < ?
           AND d.client_email NOT LIKE '%@anonymized.legalflow'
@@ -68,13 +70,20 @@ try {
     ");
     $stmt->execute([$cutoffDate]);
     $oldDocs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $documentsDeleted = 0;
 
     foreach ($oldDocs as $doc) {
-        $stmt = $db->prepare("UPDATE documents SET client_email = ? WHERE id = ?");
-        $stmt->execute(['anon-' . $doc['id'] . '@anonymized.legalflow', $doc['id']]);
+        // Delete the actual file from disk
+        if (!empty($doc['upload_path']) && file_exists($doc['upload_path'])) {
+            @unlink($doc['upload_path']);
+            $documentsDeleted++;
+        }
+        // Remove the database record
+        $stmt = $db->prepare("DELETE FROM documents WHERE id = ?");
+        $stmt->execute([$doc['id']]);
     }
 
-    $log[] = "Anonymized {$anonymized} old appointment record(s).";
+    $log[] = "Anonymized {$anonymized} old appointment record(s) and deleted {$documentsDeleted} document file(s).";
 
 } catch (Exception $e) {
     $log[] = "ERROR: " . $e->getMessage();

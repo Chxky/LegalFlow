@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     try {
         if ($_POST['action'] === 'lookup') {
             $lookupValue = trim($_POST['lookup_value'] ?? '');
+            refetch_bookings:
 
             if (empty($lookupValue)) {
                 $message = 'Please enter your phone number or email.';
@@ -88,6 +89,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $message = 'Appointment not found or already completed/cancelled.';
                 $messageType = 'error';
             }
+
+            // Re-fetch bookings to show updated list
+            if (isset($_POST['lookup_value'])) {
+                $lookupValue = trim($_POST['lookup_value']);
+                goto refetch_bookings;
+            }
         }
 
         // ─── Handle Reschedule ───────────────────────────────────────────
@@ -119,6 +126,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             } else {
                 $message = 'Appointment not found.';
                 $messageType = 'error';
+            }
+
+            // Re-fetch bookings to show updated list
+            if (isset($_POST['lookup_value'])) {
+                $lookupValue = trim($_POST['lookup_value']);
+                goto refetch_bookings;
             }
         }
     } catch (Exception $e) {

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: legalflow
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"

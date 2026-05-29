@@ -21,6 +21,8 @@ require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
 require_once __DIR__ . '/../includes/functions.php';
 
+set_time_limit(0);
+
 // ─── CLI or web access ───────────────────────────────────────────────────
 $isCLI = (php_sapi_name() === 'cli');
 if (!$isCLI) {

@@ -253,7 +253,7 @@ $lawyers = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <?php endif; ?>
                                     </div>
                                     <h4><?= htmlspecialchars($lawyer['name'] . ' ' . $lawyer['surname']) ?></h4>
-                                    <p class="lawyer-bio"><?= htmlspecialchars(safeTruncate($lawyer['bio'] ?? '', 150)) ?></p>
+<?= htmlspecialchars(safeTruncate((string)($lawyer['bio'] ?? ''), 150)) ?>
                                     <p class="lawyer-rate">Rate: <strong><?= CURRENCY ?><?= number_format($lawyer['hourly_rate'], 0) ?>/hr</strong></p>
                                     <input type="radio" name="lawyer_id" value="<?= $lawyer['id'] ?>" id="lawyer_<?= $lawyer['id'] ?>" required>
                                     <label for="lawyer_<?= $lawyer['id'] ?>" class="btn btn-select">Select</label>
