@@ -31,12 +31,18 @@ RUN mkdir -p /app/config && \
 # Set environment to production
 ENV APP_ENV=production
 ENV DISPLAY_ERRORS=0
+ENV PORT=8080
 
 # Create startup script
-RUN echo '#!/bin/sh\n\
-php-fpm -D\n\
-nginx -g "daemon off;"\n\
-' > /app/start.sh && chmod +x /app/start.sh
+RUN printf '%s\n' \
+    '#!/bin/sh' \
+    'if [ -z "$PORT" ]; then' \
+    '  PORT=8080' \
+    'fi' \
+    'sed -i "s/listen 8080;/listen ${PORT};/" /etc/nginx/nginx.conf' \
+    'php-fpm -D' \
+    'nginx -g "daemon off;"' \
+    > /app/start.sh && chmod +x /app/start.sh
 
 EXPOSE 8080
 

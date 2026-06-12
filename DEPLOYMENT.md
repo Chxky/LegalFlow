@@ -84,6 +84,31 @@ Your app will be at: `https://your-project-name.up.railway.app`
 
 ---
 
+## Alternative: Deploy to Vercel
+
+This repo now includes `vercel.json`, so you can also deploy using Vercel's Docker builder.
+
+1. Go to https://vercel.com and sign in
+2. Create a new project and import your `legalflow` GitHub repo
+3. Vercel will use the `Dockerfile` and `vercel.json` configuration
+4. Add the same environment variables as Render:
+   - `ADMIN_EMAIL`
+   - `ADMIN_PASSWORD`
+   - `FIRM_NAME`
+   - `FIRM_PHONE`
+   - `FIRM_EMAIL`
+   - `APP_ENV=production`
+   - `APP_URL=https://<your-vercel-domain>`
+5. Deploy the project
+
+After deployment, your live URL will look like:
+
+`https://<project-name>.vercel.app`
+
+> Note: Vercel's container runtime is best for this PHP app because it needs SQLite and writable storage for `database/`, `logs/`, and `uploads/`.
+
+---
+
 ## Security Checklist Before Sharing with Clients
 
 - [ ] Change admin password immediately
