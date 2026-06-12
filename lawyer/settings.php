@@ -5,6 +5,8 @@
  * Manage working hours (availability template), hourly rate, bio, phone number.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';

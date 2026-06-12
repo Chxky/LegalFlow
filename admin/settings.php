@@ -6,6 +6,8 @@
  * SMTP email, reminder lead time, default hourly rate.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
@@ -22,8 +24,12 @@ $messageType = '';
 
 // ─── Handle Form Submission ───────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    try {
-        if (isset($_POST['action'])) {
+    if (!isset($_POST['csrf_token']) || !verifyCsrfToken($_POST['csrf_token'])) {
+        $message = 'Invalid security token. Please refresh and try again.';
+        $messageType = 'error';
+    } else {
+        try {
+            if (isset($_POST['action'])) {
             $configFields = [
                 'firm_name', 'firm_address', 'firm_phone', 'firm_email',
                 'firm_vat_number', 'default_hourly_rate', 'reminder_hours_before',
@@ -56,6 +62,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $messageType = 'error';
     }
 }
+
+$csrftoken = generateCsrfToken();
 
 // ─── Fetch current settings ───────────────────────────────────────────────
 $settings = [];
@@ -102,6 +110,7 @@ foreach ($rows as $row) {
         <?php endif; ?>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrftoken) ?>">
             <input type="hidden" name="action" value="update">
 
             <!-- Firm Details -->

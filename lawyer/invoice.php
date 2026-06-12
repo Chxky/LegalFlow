@@ -6,6 +6,8 @@
  * Provides print button and download option.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';

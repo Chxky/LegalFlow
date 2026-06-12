@@ -12,10 +12,13 @@
  * All responses are JSON. Authentication via session or API key.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -55,6 +58,9 @@ try {
         case 'book':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 throw new Exception('POST method required.');
+            }
+            if (!isset($_POST['csrf_token']) || !verifyCsrfToken($_POST['csrf_token'])) {
+                throw new Exception('Invalid CSRF token.');
             }
 
             // Validate required fields
@@ -135,6 +141,9 @@ try {
         case 'update_status':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 throw new Exception('POST method required.');
+            }
+            if (!isset($_POST['csrf_token']) || !verifyCsrfToken($_POST['csrf_token'])) {
+                throw new Exception('Invalid CSRF token.');
             }
 
             $appointmentId = (int)($_POST['appointment_id'] ?? 0);

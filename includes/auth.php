@@ -10,9 +10,17 @@
  * - Secure logout
  */
 
-// ─── Start Session (if not already started) ────────────────────────────────
+// ─── Hardened Session Configuration ──────────────────────────────────────────
 if (session_status() === PHP_SESSION_NONE) {
     if (headers_sent() === false) {
+        // Enforce secure session cookies
+        ini_set('session.cookie_httponly', '1');
+        ini_set('session.cookie_samesite', 'Strict');
+        if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' || getenv('VERCEL')) {
+            ini_set('session.cookie_secure', '1');
+        }
+        ini_set('session.use_strict_mode', '1');
+        
         session_start();
     }
 }

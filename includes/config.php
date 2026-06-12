@@ -17,6 +17,16 @@ if (!defined('LEGALFLOW')) {
     exit('Access denied.');
 }
 
+// ─── HTTP Security Headers ─────────────────────────────────────────────────
+if (!headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('X-XSS-Protection: 1; mode=block');
+    header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;");
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+}
+
 // ─── PHP Extension Check (must run before anything else) ────────────────────
 $requiredExts = ['pdo_sqlite', 'sqlite3'];
 $missingExts = [];
@@ -114,7 +124,11 @@ function env(string $key, string $default = ''): string {
 }
 
 // ─── Database Connection ───────────────────────────────────────────────────
-define('DB_PATH', __DIR__ . '/../database/database.sqlite');
+if (getenv('VERCEL') || getenv('VERCEL_ENV')) {
+    define('DB_PATH', '/tmp/database.sqlite');
+} else {
+    define('DB_PATH', __DIR__ . '/../database/database.sqlite');
+}
 
 /**
  * Get SQLite database connection with WAL mode for better concurrency.

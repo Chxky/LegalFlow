@@ -7,6 +7,8 @@
  * Actions: confirm, complete (with duration/fee), cancel, add notes, send reminders.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
@@ -277,13 +279,13 @@ $csrftoken = generateCsrfToken();
                 <div class="stat-number" style="font-size:1.4rem;"><?= CURRENCY ?><?= number_format($lawyer['hourly_rate'] ?: getSetting('default_hourly_rate'), 0) ?>/hr</div>
             </div>
         </div>
-    <section class="ledger-export-section">
-        <h2>Ledger Export</h2>
-        <p>Download a CSV ledger of all completed invoices for accounting.</p>
+    <div class="form-step" style="margin-top:2rem;">
+        <h3>Ledger Export</h3>
+        <p style="margin-bottom: 1rem; color: var(--text-muted);">Download a CSV ledger of all completed invoices for accounting.</p>
         <form method="get" action="ledger_export.php">
-            <button type="submit" class="btn btn-primary">Export Ledger CSV</button>
+            <button type="submit" class="btn btn-outline" style="border-color:var(--gold);color:var(--gold);">&#128196; Export Ledger CSV</button>
         </form>
-    </section>
+    </div>
 
         <!-- ─── Appointments Table ──────────────────────────────────────── -->
         <div class="form-step">
@@ -432,9 +434,9 @@ $csrftoken = generateCsrfToken();
                     <input type="text" id="hourly-rate" value="<?= $lawyer['hourly_rate'] ?: getSetting('default_hourly_rate') ?>">
                 </div>
 
-                <div style="text-align:center;padding:1rem;background:var(--gray-50);border-radius:var(--radius-sm);margin:1rem 0;">
+                <div style="text-align:center;padding:1rem;background:var(--gray-50);border-radius:var(--radius-sm);margin:1rem 0;border:1px solid var(--gray-100);">
                     <p style="font-size:0.9rem;color:var(--gray-400);margin-bottom:0.25rem;">Total Fee</p>
-                    <p id="calculated-fee" style="font-size:2rem;font-weight:bold;color:var(--navy);font-family:var(--font-heading);">R0.00</p>
+                    <p id="calculated-fee" style="font-size:2rem;font-weight:bold;color:var(--gold);font-family:'Playfair Display', serif;">R0.00</p>
                 </div>
 
                 <div class="modal-actions">

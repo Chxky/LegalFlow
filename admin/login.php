@@ -7,6 +7,8 @@
  * (Must be changed on first login)
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
@@ -22,7 +24,10 @@ if (isset($_SESSION['admin_logged_in']) && $_SESSION['admin_logged_in'] === true
 
 // Handle login
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = trim($_POST['email'] ?? '');
+    if (!isset($_POST['csrf_token']) || !verifyCsrfToken($_POST['csrf_token'])) {
+        $error = 'Invalid security token. Please try again.';
+    } else {
+        $email    = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if (empty($email) || empty($password)) {
@@ -36,6 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$csrftoken = generateCsrfToken();
 
 $firmName = getSetting('firm_name');
 ?>
@@ -59,6 +66,7 @@ $firmName = getSetting('firm_name');
         <?php endif; ?>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrftoken) ?>">
             <div class="form-group">
                 <label for="email">Admin Email</label>
                 <input type="email" id="email" name="email" required placeholder="admin@legalflow.co.za" autocomplete="email">

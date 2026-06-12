@@ -19,7 +19,7 @@ function logAudit(int $lawyerId, string $action, string $description): void {
 }
 
 function safeTruncate(string $text, int $maxLength): string {
-    if (extension_loaded('mbstring')) {
+    if (function_exists('mb_strlen')) {
         if (mb_strlen($text) <= $maxLength) {
             return $text;
         }

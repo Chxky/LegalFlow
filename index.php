@@ -7,10 +7,15 @@
  * South African legal market - Mafikeng area focus.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/constants.php';
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/auth.php';
+
+$csrftoken = generateCsrfToken();
 
 $db = getDB();
 $caseTypes = unserialize(CASE_TYPES);
@@ -35,6 +40,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         // Validate required fields
         $required = ['lawyer_id', 'client_name', 'client_email', 'client_phone', 'appointment_date', 'appointment_time', 'case_type'];
         $errors = [];
+        
+        if (!isset($_POST['csrf_token']) || !verifyCsrfToken($_POST['csrf_token'])) {
+            $errors[] = 'Invalid security token. Please refresh the page and try again.';
+        }
+        
         foreach ($required as $field) {
             if (empty($_POST[$field])) {
                 $errors[] = ucfirst(str_replace('_', ' ', $field)) . ' is required.';
@@ -175,6 +185,9 @@ $lawyers = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= APP_NAME ?> - Book a Consultation | <?= htmlspecialchars($firmName) ?></title>
     <meta name="description" content="Book a legal consultation online with <?= htmlspecialchars($firmName) ?> in Mafikeng. Family law, criminal defence, property law and more.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/styles.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a2647'/%3E%3Ctext x='50' y='68' font-size='50' text-anchor='middle' fill='%23c9a84c' font-family='serif'%3EL%3C/text%3E%3C/svg%3E">
@@ -238,6 +251,7 @@ $lawyers = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <section class="booking-section">
                 <form id="booking-form" class="booking-form" method="POST" enctype="multipart/form-data" novalidate>
                     <input type="hidden" name="action" value="book">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrftoken) ?>">
 
                     <!-- Step 1: Select Lawyer -->
                     <div class="form-step">

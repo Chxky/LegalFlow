@@ -6,6 +6,8 @@
  * Features: filters by lawyer/date, CSV export, simple bar chart.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
@@ -191,8 +193,8 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
                             $height = $maxRevenue > 0 ? ($rev / $maxRevenue) * $maxHeight : 0;
                         ?>
                         <div style="display:flex;flex-direction:column;align-items:center;min-width:60px;">
-                            <div style="background:var(--navy);width:40px;height:<?= $height ?>px;border-radius:4px 4px 0 0;transition:height 0.3s;position:relative;">
-                                <span style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:0.7rem;color:var(--navy);font-weight:bold;"><?= CURRENCY ?><?= number_format($rev, 0) ?></span>
+                            <div style="background:var(--gold);width:40px;height:<?= $height ?>px;border-radius:4px 4px 0 0;transition:height 0.3s;position:relative;">
+                                <span style="position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:0.7rem;color:var(--gold);font-weight:bold;"><?= CURRENCY ?><?= number_format($rev, 0) ?></span>
                             </div>
                             <span style="font-size:0.65rem;color:var(--gray-400);margin-top:5px;transform:rotate(-45deg);white-space:nowrap;"><?= date('d M', strtotime($day)) ?></span>
                         </div>

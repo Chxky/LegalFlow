@@ -6,6 +6,8 @@
  * Colour-coded by status: pending (orange), confirmed (blue), completed (green), cancelled (red).
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';

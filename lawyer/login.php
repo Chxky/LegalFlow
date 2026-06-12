@@ -7,6 +7,8 @@
  * Password hashing: password_hash() with PASSWORD_DEFAULT.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
@@ -20,23 +22,29 @@ if (isset($_SESSION['lawyer_id'])) {
     exit;
 }
 
-// Handle login form submission
+// Handle login
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    if (empty($email) || empty($password)) {
-        $error = 'Please enter your email and password.';
+    if (!isset($_POST['csrf_token']) || !verifyCsrfToken($_POST['csrf_token'])) {
+        $error = 'Invalid security token. Please try again.';
     } else {
-        if (loginLawyer($email, $password)) {
-            header('Location: dashboard.php');
-            exit;
+        $email    = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if (empty($email) || empty($password)) {
+            $error = 'Please enter your email and password.';
         } else {
-            $error = 'Invalid email or password. Please try again.';
+            if (loginLawyer($email, $password)) {
+                logAudit(getCurrentLawyerId(), 'login', 'Lawyer logged in successfully');
+                header('Location: dashboard.php');
+                exit;
+            } else {
+                $error = 'Invalid credentials or inactive account.';
+            }
         }
     }
 }
 
+$csrftoken = generateCsrfToken();
 $firmName = getSetting('firm_name');
 ?>
 <!DOCTYPE html>
@@ -60,6 +68,7 @@ $firmName = getSetting('firm_name');
         <?php endif; ?>
 
         <form method="POST">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrftoken) ?>">
             <div class="form-group">
                 <label for="email">Email Address</label>
                 <input type="email" id="email" name="email" required

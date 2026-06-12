@@ -6,6 +6,8 @@
  * Admin can add, edit, disable, and reset passwords for lawyers.
  */
 
+ob_start();
+
 define('LEGALFLOW', true);
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/constants.php';
@@ -23,7 +25,11 @@ $messageType = '';
 // ─── Handle Actions ───────────────────────────────────────────────────────
 try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        // Add new lawyer
+        if (!isset($_POST['csrf_token']) || !verifyCsrfToken($_POST['csrf_token'])) {
+            $message = 'Invalid security token. Please refresh and try again.';
+            $messageType = 'error';
+        } else {
+            // Add new lawyer
         if ($_POST['action'] === 'add') {
             $name      = trim($_POST['name'] ?? '');
             $surname   = trim($_POST['surname'] ?? '');
@@ -95,12 +101,15 @@ try {
             $message = "Password reset. New password: <strong>$newPassword</strong> (share securely with the lawyer).";
             $messageType = 'success';
         }
+        }
     }
 } catch (Exception $e) {
     error_log("LegalFlow Admin Lawyers Error: " . $e->getMessage());
     $message = 'An error occurred. ' . $e->getMessage();
     $messageType = 'error';
 }
+
+$csrftoken = generateCsrfToken();
 
 // ─── Fetch all lawyers ────────────────────────────────────────────────────
 $stmt = $db->query("SELECT * FROM lawyers ORDER BY is_active DESC, name ASC");
@@ -154,6 +163,7 @@ if (isset($_GET['edit'])) {
         <div class="settings-section">
             <h3><?= $editLawyer ? 'Edit Lawyer' : 'Add New Lawyer' ?></h3>
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrftoken) ?>">
                 <input type="hidden" name="action" value="<?= $editLawyer ? 'edit' : 'add' ?>">
                 <?php if ($editLawyer): ?>
                     <input type="hidden" name="lawyer_id" value="<?= $editLawyer['id'] ?>">
@@ -233,6 +243,7 @@ if (isset($_GET['edit'])) {
                                     <div class="action-btns">
                                         <a href="?edit=<?= $lawyer['id'] ?>" class="btn btn-sm btn-outline">Edit</a>
                                         <form method="POST" style="display:inline;">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrftoken) ?>">
                                             <input type="hidden" name="action" value="reset_password">
                                             <input type="hidden" name="lawyer_id" value="<?= $lawyer['id'] ?>">
                                             <button type="submit" class="btn btn-sm btn-outline" onclick="return confirm('Reset password for <?= htmlspecialchars($lawyer['name']) ?>?')">Reset Pwd</button>
